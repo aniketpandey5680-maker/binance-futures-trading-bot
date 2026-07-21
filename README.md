@@ -1,67 +1,69 @@
 # Simple Trading Bot - Binance Futures Testnet
 
-Ye ek simple bot hai jo Binance Futures Testnet pe MARKET aur LIMIT order
-place karta hai. Pura code **ek hi file** (`simple_bot.py`) mein hai, taaki
-padh ke samajhna easy ho.
+This is a simple trading bot that places **MARKET** and **LIMIT** orders on the Binance Futures Testnet.
 
-## Isme kya hai (5 simple steps)
+The entire implementation is contained in a **single file** (`simple_bot.py`) to keep the code easy to read and understand.
 
-1. **Logging setup** - har order ka record `trading_bot.log` file mein save hota hai
-2. **get_client()** - Binance Testnet se connect karta hai (`python-binance`
-   library khud API signature/security handle karti hai)
-3. **check_input()** - user ka diya hua input check karta hai (galat hua to
-   yahi rok deta hai, order bhejta hi nahi)
-4. **place_order()** - order Binance ko bhejta hai aur result print karta hai
-5. **main()** - terminal se input leta hai (CLI)
+## What's Included (5 Simple Steps)
+
+1. **Logging Setup** - Every order is recorded in the `trading_bot.log` file.
+2. **get_client()** - Connects to the Binance Futures Testnet. The `python-binance` library automatically handles API authentication and request signing.
+3. **check_input()** - Validates the user's input before sending any request. If the input is invalid, the process stops immediately.
+4. **place_order()** - Sends the order to Binance and displays the response.
+5. **main()** - Accepts user input through the command-line interface (CLI).
 
 ## Setup
 
-1. Binance Futures Testnet pe account banao: https://testnet.binancefuture.com
-   - GitHub se login karo, phir API Key + Secret generate karo
+1. Create a Binance Futures Testnet account:
+   https://testnet.binancefuture.com
 
-2. Library install karo:
+   * Sign in using GitHub, then generate your API Key and API Secret.
+
+2. Install the required dependencies:
+
    ```bash
    pip install -r requirements.txt
    ```
 
-## Kaise Chalayein
+## How to Run
 
-**Market order:**
+**Market Order:**
+
 ```bash
 python simple_bot.py --api_key YOUR_KEY --api_secret YOUR_SECRET \
   --symbol BTCUSDT --side BUY --type MARKET --quantity 0.01
 ```
 
-**Limit order:**
+**Limit Order:**
+
 ```bash
 python simple_bot.py --api_key YOUR_KEY --api_secret YOUR_SECRET \
   --symbol BTCUSDT --side SELL --type LIMIT --quantity 0.01 --price 65000
 ```
 
-Chalane ke baad terminal pe dikhega:
-- Order kya bhej rahe ho (request summary)
-- Order ka result (orderId, status, executedQty, avgPrice)
-- Success ✅ ya Failed ❌
+After running the bot, the terminal will display:
 
-Aur `trading_bot.log` file mein full detail save ho jayegi.
+* The order request summary
+* The order result (`orderId`, `status`, `executedQty`, `avgPrice`)
+* Success ✅ or Failed ❌
 
-## Galat Input Dene Par Kya Hoga
+The complete order details will also be saved in the `trading_bot.log` file.
 
-Bot internet pe request bhejne se **pehle** hi input check kar leta hai:
+## What Happens with Invalid Input
 
-| Galti | Message |
-|---|---|
-| Quantity 0 ya negative | "Quantity 0 se zyada honi chahiye" |
-| LIMIT order me price nahi diya | "LIMIT order ke liye sahi price dena zaroori hai" |
-| Side BUY/SELL ke alawa kuch aur | "Side sirf BUY ya SELL ho sakta hai" |
-| Type MARKET/LIMIT ke alawa kuch aur | "Order type sirf MARKET ya LIMIT ho sakta hai" |
+The bot validates all inputs **before** sending any request to Binance.
 
-Agar API key galat ho ya internet na ho, to wo error bhi catch hoke clean
-message ke saath print hota hai - code crash nahi karta.
+| Invalid Input                      | Message                                       |
+| ---------------------------------- | --------------------------------------------- |
+| Quantity is 0 or negative          | "Quantity must be greater than 0."            |
+| Price is missing for a LIMIT order | "A valid price is required for LIMIT orders." |
+| Side is not BUY or SELL            | "Side must be either BUY or SELL."            |
+| Order type is not MARKET or LIMIT  | "Order type must be either MARKET or LIMIT."  |
+
+If the API key is invalid or there is a network issue, the bot catches the exception and displays a clear error message instead of crashing.
 
 ## Assumptions
 
-- LIMIT order ka `timeInForce` hamesha `GTC` (Good-Til-Cancelled) rakha hai
-- Sirf MARKET aur LIMIT order support hai (jo task ki core requirement thi)
-- `python-binance` library use ki hai kyunki wo signature/security khud
-  handle kar leti hai - isse code chota aur simple rehta hai
+* The `timeInForce` for all LIMIT orders is set to `GTC` (Good-Til-Cancelled).
+* Only **MARKET** and **LIMIT** orders are supported, as required for the assignment.
+* The `python-binance` library is used because it automatically handles API authentication and request signing, making the implementation simple and concise.
